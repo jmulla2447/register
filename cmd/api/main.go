@@ -18,28 +18,32 @@ import (
 )
 
 func main() {
+	qantity := 4
+	log.Println(qantity)
 	// Connect to database
 	db, err := gorm.Open(sqlite.Open("notes.db"), &gorm.Config{})
 	if err != nil {
 		log.Fatal(err)
 	}
+	//do migration like create, insert and update
 	if err := migrations.Run(db); err != nil {
 		log.Fatal(err)
 	}
 
+	//dependency injection
 	userRepo := repository.NewLoginUserRepository(db)
 	userSvc := service.NewUserService(userRepo)
 	userH := handler.NewUserHandler(userSvc)
 
 	if err := godotenv.Load(); err != nil {
-		log.Println("no .env file found:", err)
+		log.Fatal("no .env file found:", err)
 	}
 
 	url := os.Getenv("FRONTEND_URL")
 	log.Println(url)
 
 	r := router.New(userH, url)
-	app := middleware.CORS(url)(r) // e.g. http://localhost:5173
+	app := middleware.CORS(url)(r)
 
 	log.Println("listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", app))

@@ -21,7 +21,6 @@ func New(u *handler.UserHandler, frontendURL string) *gin.Engine {
 	api := r.Group("/api")
 	{
 		api.POST("/register", u.Create)
-
 	}
 	return r
 }
